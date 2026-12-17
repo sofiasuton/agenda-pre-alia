@@ -75,6 +75,8 @@ button,input,select{font:inherit;font-size:16px}
 .day{aspect-ratio:1;border-radius:10px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:500;border:2px solid transparent;cursor:pointer;color:var(--ink);padding:0}
 .day.off{background:transparent;color:var(--mut);opacity:.45;cursor:default}
 .day.we{background:light-dark(#ffd6e6,#5a1f3c);color:light-dark(#8a1446,#ffd6e6)}
+.day.free{background:light-dark(#ffc9c9,#6b1d1d);color:light-dark(#b3141b,#ffd0d0)}
+.day.free .left{color:inherit}
 .day.past{opacity:.5}
 .left{font-size:10px;line-height:1;font-weight:700;color:var(--blue);white-space:nowrap}
 .day.we .left{color:inherit}
@@ -227,12 +229,13 @@ function cal(){
     for(let i=1;i<=len;i++){
       const dt=new Date(y,m,i),k=ymd(dt),inR=dt>=START&&dt<=END,es=evs.filter(e=>e.d===k);
       const we=dt.getDay()===0||dt.getDay()===6||['2026-12-24','2026-12-25','2026-12-31','2027-01-01'].includes(k);
-      const cls=['day',!inR&&'off',inR&&we&&'we',inR&&k<today&&'past',k===today&&'today',k==='2027-01-20'&&'alia',sel===k&&'sel'].filter(Boolean).join(' ');
+      const free=['2026-12-23','2026-12-28'].includes(k);
+      const cls=['day',!inR&&'off',inR&&we&&'we',inR&&free&&'free',inR&&k<today&&'past',k===today&&'today',k==='2027-01-20'&&'alia',sel===k&&'sel'].filter(Boolean).join(' ');
       cells+=inR?`<button class="${cls}" data-d="${k}" aria-label="${i} ${MON[m]}${es.length?', '+es.length+' evento(s)':''}">${i}${k>='2027-01-11'&&k<='2027-01-19'?(n=>`<span class="left"><span class="l">${n} ${n===1?'día':'días'}</span><span class="s">${n}d</span></span>`)(Math.round((ALIA-dt)/864e5)):''}<span class="dots">${es.slice(0,3).map(e=>`<i style="background:${CATS[e.c].c}"></i>`).join('')}</span></button>`:`<div class="${cls}">${i}</div>`;
     }
     return `<div class="month"><h3>${name}</h3><div class="grid">${cells}</div></div>`;
   }).join('');
-  $('legend').innerHTML=Object.values(CATS).map(c=>`<span style="--c:${c.c}">${c.n}</span>`).join('')+'<span style="--c:#ffd6e6">Fin de semana y fiestas (no trabajo)</span>';
+  $('legend').innerHTML=Object.values(CATS).map(c=>`<span style="--c:${c.c}">${c.n}</span>`).join('')+'<span style="--c:#ffd6e6">Fin de semana y fiestas (no trabajo)</span><span style="--c:#e53935">Días libres (no trabajo)</span>';
 }
 
 function list(){
