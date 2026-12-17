@@ -77,6 +77,9 @@ button,input,select{font:inherit;font-size:16px}
 .day.we{background:light-dark(#ffd6e6,#5a1f3c);color:light-dark(#8a1446,#ffd6e6)}
 .day.free{background:light-dark(#ffc9c9,#6b1d1d);color:light-dark(#b3141b,#ffd0d0)}
 .day.free .left{color:inherit}
+.day.il{background:#fff;color:#0038b8;border-color:#0038b8;font-weight:700}
+.flag{width:22px;height:16px;vertical-align:-3px;margin-left:8px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.day .flag{margin:0;width:18px;height:13px}
 .day.past{opacity:.5}
 .left{font-size:10px;line-height:1;font-weight:700;color:var(--blue);white-space:nowrap}
 .day.we .left{color:inherit}
@@ -131,7 +134,7 @@ input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);
     <h2>Sumar un evento</h2>
     <form id="f">
       <label>Qué<input id="fT" required placeholder="Ej: turno en el consulado"></label>
-      <label>Día<input id="fD" type="date" min="2026-12-11" max="2027-01-20" required></label>
+      <label>Día<input id="fD" type="date" min="2026-12-11" max="2027-01-21" required></label>
       <label>Hora<input id="fH" type="time"></label>
       <label>Dónde / nota<input id="fN"></label>
       <label>Tipo<select id="fC"></select></label>
@@ -195,7 +198,8 @@ const BASE=[
  {id:'b4',d:'2026-12-19',h:'22:30',t:'Mi fiesta de recibida + despedida',n:'Byra Bar, Av. Scalabrini Ortiz 757 · venir cenados',c:'desp'},
  {id:'b5',d:'2027-01-02',h:'',t:'Mi cumpleaños 🎂',n:'',c:'pers'},
  {id:'b6',d:'2027-01-08',h:'',t:'Último día de trabajo',n:'',c:'trab'},
- {id:'b7',d:'2027-01-20',h:'15:00',t:'Aliá ✈ Israel',n:'',c:'alia'}
+ {id:'b7',d:'2027-01-20',h:'15:00',t:'Aliá ✈ Israel',n:'',c:'alia'},
+ {id:'b38',d:'2027-01-21',h:'11:00',t:'Llego a Israel',n:'',c:'alia',f:1}
 ];
 const KEY='agendaAlia.mine';
 let mine=[];try{mine=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
@@ -205,7 +209,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'],MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const START=new Date(2026,11,11),END=new Date(2027,0,20,15,0,0),ALIA=new Date(2027,0,20);
+const FLAG='<svg class="flag" viewBox="0 0 220 160" role="img" aria-label="Bandera de Israel"><rect width="220" height="160" fill="#fff"/><rect y="15" width="220" height="25" fill="#0038b8"/><rect y="120" width="220" height="25" fill="#0038b8"/><path d="M110 48 137 95H83zM110 112 83 65h54z" fill="none" stroke="#0038b8" stroke-width="6"/></svg>';
+const LAST=new Date(2027,0,21),START=new Date(2026,11,11),END=new Date(2027,0,20,15,0,0),ALIA=new Date(2027,0,20);
 let filter='all',sel=null;
 
 // cuenta regresiva
@@ -227,11 +232,11 @@ function cal(){
     const first=new Date(y,m,1),len=new Date(y,m+1,0).getDate();
     let cells=['D','L','M','M','J','V','S'].map(h=>`<div class="h">${h}</div>`).join('')+'<div></div>'.repeat(first.getDay());
     for(let i=1;i<=len;i++){
-      const dt=new Date(y,m,i),k=ymd(dt),inR=dt>=START&&dt<=END,es=evs.filter(e=>e.d===k);
+      const dt=new Date(y,m,i),k=ymd(dt),inR=dt>=START&&dt<=LAST,es=evs.filter(e=>e.d===k);
       const we=dt.getDay()===0||dt.getDay()===6||['2026-12-24','2026-12-25','2026-12-31','2027-01-01'].includes(k);
       const free=['2026-12-23','2026-12-28'].includes(k);
-      const cls=['day',!inR&&'off',inR&&we&&'we',inR&&free&&'free',inR&&k<today&&'past',k===today&&'today',k==='2027-01-20'&&'alia',sel===k&&'sel'].filter(Boolean).join(' ');
-      cells+=inR?`<button class="${cls}" data-d="${k}" aria-label="${i} ${MON[m]}${es.length?', '+es.length+' evento(s)':''}">${i}${k>='2027-01-11'&&k<='2027-01-19'?(n=>`<span class="left"><span class="l">${n} ${n===1?'día':'días'}</span><span class="s">${n}d</span></span>`)(Math.round((ALIA-dt)/864e5)):''}<span class="dots">${es.slice(0,3).map(e=>`<i style="background:${CATS[e.c].c}"></i>`).join('')}</span></button>`:`<div class="${cls}">${i}</div>`;
+      const cls=['day',!inR&&'off',inR&&we&&'we',inR&&free&&'free',inR&&k<today&&'past',k===today&&'today',k==='2027-01-20'&&'alia',k==='2027-01-21'&&'il',sel===k&&'sel'].filter(Boolean).join(' ');
+      cells+=inR?`<button class="${cls}" data-d="${k}" aria-label="${i} ${MON[m]}${es.length?', '+es.length+' evento(s)':''}">${i}${k==='2027-01-21'?FLAG:''}${k>='2027-01-11'&&k<='2027-01-19'?(n=>`<span class="left"><span class="l">${n} ${n===1?'día':'días'}</span><span class="s">${n}d</span></span>`)(Math.round((ALIA-dt)/864e5)):''}<span class="dots">${es.slice(0,3).map(e=>`<i style="background:${CATS[e.c].c}"></i>`).join('')}</span></button>`:`<div class="${cls}">${i}</div>`;
     }
     return `<div class="month"><h3>${name}</h3><div class="grid">${cells}</div></div>`;
   }).join('');
@@ -246,7 +251,7 @@ function list(){
   evs.forEach(e=>{const d=pd(e.d),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));(groups[ymd(mon)]??=[]).push(e)});
   $('events').innerHTML=Object.entries(groups).map(([w,es])=>{
     const a=pd(w),b=new Date(a);b.setDate(a.getDate()+6);
-    return `<div class="week"><h3>Semana del ${a.getDate()} ${MON[a.getMonth()]} al ${b.getDate()} ${MON[b.getMonth()]}</h3>${es.map(e=>{const d=pd(e.d);return `<div class="ev${e.d<today?' past':''}" style="--c:${CATS[e.c].c}"><div class="d">${DOW[d.getDay()]} ${d.getDate()}<small>${esc(e.h?e.h+' h':MON[d.getMonth()])}</small></div><div><div class="t">${esc(e.t)}</div>${e.n?`<div class="m">${esc(e.n)}</div>`:''}</div>${e.own?`<button class="x" data-x="${esc(e.id)}" aria-label="Borrar">×</button>`:'<span></span>'}</div>`}).join('')}</div>`;
+    return `<div class="week"><h3>Semana del ${a.getDate()} ${MON[a.getMonth()]} al ${b.getDate()} ${MON[b.getMonth()]}</h3>${es.map(e=>{const d=pd(e.d);return `<div class="ev${e.d<today?' past':''}" style="--c:${CATS[e.c].c}"><div class="d">${DOW[d.getDay()]} ${d.getDate()}<small>${esc(e.h?e.h+' h':MON[d.getMonth()])}</small></div><div><div class="t">${esc(e.t)}${e.f?FLAG:''}</div>${e.n?`<div class="m">${esc(e.n)}</div>`:''}</div>${e.own?`<button class="x" data-x="${esc(e.id)}" aria-label="Borrar">×</button>`:'<span></span>'}</div>`}).join('')}</div>`;
   }).join('');
 }
 
@@ -256,7 +261,7 @@ function openPop(k){
   popD=k;const d=pd(k),es=all().filter(e=>e.d===k),diff=Math.round((d-pd(ymd(new Date())))/864e5);
   $('popT').textContent=`${DOWL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]}`;
   $('popS').textContent=diff===0?'Hoy':diff===1?'Mañana':diff<0?'Ya pasó':`En ${diff} días`;
-  $('popL').innerHTML=es.length?es.map(e=>`<div class="ev" style="--c:${CATS[e.c].c}"><div class="d">${esc(e.h||'—')}<small>${esc(CATS[e.c].n.split(' ')[0])}</small></div><div><div class="t">${esc(e.t)}</div>${e.n?`<div class="m">${esc(e.n)}</div>`:''}</div>${e.own?`<button class="x" data-x="${esc(e.id)}" aria-label="Borrar">×</button>`:'<span></span>'}</div>`).join(''):'<p class="empty">Nada anotado este día.</p>';
+  $('popL').innerHTML=es.length?es.map(e=>`<div class="ev" style="--c:${CATS[e.c].c}"><div class="d">${esc(e.h||'—')}<small>${esc(CATS[e.c].n.split(' ')[0])}</small></div><div><div class="t">${esc(e.t)}${e.f?FLAG:''}</div>${e.n?`<div class="m">${esc(e.n)}</div>`:''}</div>${e.own?`<button class="x" data-x="${esc(e.id)}" aria-label="Borrar">×</button>`:'<span></span>'}</div>`).join(''):'<p class="empty">Nada anotado este día.</p>';
   $('pop').hidden=false;$('popX').focus();
 }
 function closePop(){popD=null;$('pop').hidden=true}
