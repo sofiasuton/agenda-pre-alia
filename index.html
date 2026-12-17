@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda pre-aliá</title>
+<meta name="claude:search" content="Agenda personal con cuenta regresiva hasta el 20 de enero, día de la aliá. Muestra días, horas y minutos que faltan, una barra de progreso, el próximo evento, un calendario de diciembre y enero y la lista de eventos por semana. Se pueden agregar eventos propios desde la página. Estilo azul y blanco, tipo countdown de viaje.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1230);--ink:light-dark(#0b1533,#eef2ff);--mut:light-dark(#5a6488,#9aa6cf);--blue:#0038b8;--band:light-dark(#0038b8,#0b2a8a);--soft:light-dark(#eef3ff,#121c45);--line:light-dark(#d9e1f7,#243063);--sun:#ffb020}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 16px}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.hero{background:var(--band);color:#fff;padding:16px 0;position:relative;overflow:hidden}
+.hero svg.stripes{position:absolute;inset:0;width:100%;height:100%;opacity:.14;pointer-events:none}
+.hero h1{font-size:clamp(26px,4.5vw,36px);line-height:1.05;margin:0 0 4px;font-weight:900}
+.hero .he{font-size:15px;opacity:.85;margin:0}
+.count{width:min(100%,320px);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 14px 12px;backdrop-filter:blur(6px)}
+.count .lbl{font-size:12px;opacity:.8;margin:0 0 4px}
+.cd{display:flex;align-items:flex-start;gap:6px}
+.cd div{text-align:center;flex:1}
+.cd b{display:block;font-size:24px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.cd span{font-size:11px;opacity:.75}
+.cd .sep{flex:none;font-size:20px;line-height:1;opacity:.4;font-weight:300}
+.cd div:first-child b{color:var(--sun)}
+.prog{margin-top:10px}
+.bar{position:relative;height:4px;background:rgba(255,255,255,.2);border-radius:99px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(255,176,32,.4),var(--sun));border-radius:99px;width:0}
+.bar svg{position:absolute;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);left:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.prog p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:6px 0 0;font-size:11px;opacity:.75}
+.next{margin-top:14px;background:#fff;color:#0b1533;border-radius:16px;padding:14px 20px;max-width:520px;display:flex;gap:16px;align-items:center}
+.next .dd{background:var(--sun);border-radius:12px;padding:8px 12px;text-align:center;font-weight:700;line-height:1.1;flex:none}
+.next .dd b{display:block;font-size:26px}
+.next small{color:#5a6488;display:block}
+</style>
+<header class="hero">
+  <svg class="stripes" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"><rect y="8" width="100" height="6" fill="#fff"/><rect y="86" width="100" height="6" fill="#fff"/><polygon points="78,30 92,55 64,55" fill="none" stroke="#fff" stroke-width="1.5"/><polygon points="78,63 92,38 64,38" fill="none" stroke="#fff" stroke-width="1.5"/></svg>
+  <div class="w top" style="position:relative">
+    <div><h1>Agenda pre-aliá</h1>
+    <p class="he">עלייה · 20 de enero de 2027 ✈</p></div>
+    <div class="count">
+    <p class="lbl">Faltan</p>
+    <div class="cd" aria-live="polite">
+      <div><b id="cdD">–</b><span>días</span></div><i class="sep">:</i>
+      <div><b id="cdH">–</b><span>horas</span></div><i class="sep">:</i>
+      <div><b id="cdM">–</b><span>min</span></div><i class="sep">:</i>
+      <div><b id="cdS">–</b><span>seg</span></div>
+    </div>
+    <div class="prog">
+      <div class="bar"><i id="pb"></i><svg id="pl" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+      <p><span>11 dic</span><span id="pct"></span><span>20 ene · aliá</span></p>
+    </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.cal{padding:40px 0 8px}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.month h3{margin:0 0 10px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid .h{font-size:13px;color:var(--mut);text-align:center;padding-bottom:4px}
+.day{aspect-ratio:1;border-radius:10px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:500;border:2px solid transparent;cursor:pointer;color:var(--ink);padding:0}
+.day.off{background:transparent;color:var(--mut);opacity:.45;cursor:default}
+.day.we{background:light-dark(#ffd6e6,#5a1f3c);color:light-dark(#8a1446,#ffd6e6)}
+.day.past{opacity:.5}
+.left{font-size:10px;line-height:1;font-weight:700;color:var(--blue);white-space:nowrap}
+.day.we .left{color:inherit}
+.left .s{display:none}
+@media(max-width:600px){.left .l{display:none}.left .s{display:inline}}
+.day.today{border-color:var(--sun)}
+.day.alia{background:var(--blue);color:#fff}
+.day.sel{outline:3px solid var(--blue);outline-offset:1px}
+.dots{display:flex;gap:3px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 0;font-size:14px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+</style>
+<section class="cal w">
+  <h2>Diciembre y enero de un vistazo</h2>
+  <div class="months" id="months"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<style>
+.list{padding:32px 0 24px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.week{margin:0 0 22px}
+.week h3{font-size:15px;color:var(--mut);font-weight:500;margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--soft);margin-bottom:8px;border-left:6px solid var(--c)}
+.ev.past{opacity:.5}
+.ev .d{font-weight:700;line-height:1.15}
+.ev .d small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ev .t{font-weight:500}
+.ev .m{font-size:14px;color:var(--mut)}
+.ev .x{border:0;background:none;color:var(--mut);cursor:pointer;min-width:44px;min-height:44px;font-size:20px}
+.empty{color:var(--mut)}
+</style>
+<section class="list w">
+  <h2>Todo lo que viene</h2>
+  <div class="tools" id="filters"></div>
+  <div id="events"></div>
+</section>
+
+<style>
+.add{background:var(--soft);padding:36px 0 48px;margin-top:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700;cursor:pointer}
+.add p{color:var(--mut);font-size:14px;margin:14px 0 0}
+</style>
+<section class="add">
+  <div class="w">
+    <h2>Sumar un evento</h2>
+    <form id="f">
+      <label>Qué<input id="fT" required placeholder="Ej: turno en el consulado"></label>
+      <label>Día<input id="fD" type="date" min="2026-12-11" max="2027-01-20" required></label>
+      <label>Hora<input id="fH" type="time"></label>
+      <label>Dónde / nota<input id="fN"></label>
+      <label>Tipo<select id="fC"></select></label>
+      <button class="btn">Agregar</button>
+    </form>
+    <p>Lo que agregás acá queda guardado en este navegador. Si me lo decís en el chat, lo sumo a la agenda para que lo veas en todos lados.</p>
+  </div>
+</section>
+
+<style>
+.pop{position:fixed;inset:0;background:rgba(5,12,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.pop[hidden]{display:none}
+.pop .card{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px 20px 18px;width:min(100%,440px);max-height:85vh;overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.pop h3{margin:0 44px 4px 0;font-size:22px;line-height:1.15}
+.pop .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.pop .cl{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:var(--soft);color:var(--ink);border-radius:50%;font-size:22px;cursor:pointer}
+.pop .ev{grid-template-columns:56px minmax(0,1fr) auto}
+.pop .add2{margin-top:6px;width:100%;background:none;border:1px dashed var(--line);color:var(--blue);border-radius:12px;min-height:44px;cursor:pointer;font-weight:500}
+</style>
+<div class="pop" id="pop" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="popT"><button class="cl" id="popX" aria-label="Cerrar">×</button><h3 id="popT"></h3><p class="sub" id="popS"></p><div id="popL"></div><button class="add2" id="popA">+ Agregar evento este día</button></div></div>
+
+<script>
+{
+const CATS={alia:{n:'Aliá y trámites',c:'#0038b8'},desp:{n:'Despedidas',c:'#ff5c8a'},trab:{n:'Trabajo',c:'#8a94b8'},pers:{n:'Personal',c:'#ffb020'},plan:{n:'Planes y amigos',c:'#00a3c4'},estu:{n:'Clases',c:'#1fa67a'}};
+// Eventos de la agenda (los voy sumando a medida que Sofi me los pasa)
+const BASE=[
+ {id:'b0',d:'2026-12-11',h:'08:00',t:'Trabajo',n:'8 a 15 h',c:'trab'},
+ {id:'b1',d:'2026-12-11',h:'18:00',t:'Talmud Torá',n:'18 a 19 h',c:'estu'},
+ {id:'b8',d:'2026-12-11',h:'19:30',t:'Recital de Airbag',n:'',c:'plan'},
+ {id:'b9',d:'2026-12-12',h:'00:00',t:'Festejo del cumple de Guille',n:'Noche del viernes 11',c:'plan'},
+ {id:'b10',d:'2026-12-12',h:'15:00',t:'MFGSH',n:'Arranca a las 15 h',c:'pers'},
+ {id:'b11',d:'2026-12-13',h:'',t:'MFGSH',n:'Hasta las 18 h',c:'pers'},
+ {id:'b12',d:'2026-12-14',h:'17:00',t:'Clase de manejo',n:'',c:'estu'},
+ {id:'b13',d:'2026-12-14',h:'',t:'Merienda con Tomi Olivera',n:'',c:'plan'},
+ {id:'b14',d:'2026-12-15',h:'17:00',t:'Clase de manejo',n:'',c:'estu'},
+ {id:'b15',d:'2026-12-16',h:'18:00',t:'Clase de manejo',n:'',c:'estu'},
+ {id:'b2',d:'2026-12-16',h:'18:00',t:'Talmud Torá',n:'18 a 20 h',c:'estu'},
+ {id:'b36',d:'2026-12-25',h:'',t:'Merienda con Sol y Mica',n:'',c:'plan'},
+ {id:'b35',d:'2026-12-21',h:'21:00',t:'Cena con Shiru',n:'',c:'plan'},
+ {id:'b34',d:'2026-12-23',h:'19:00',t:'Merienda con Iara y Joab',n:'',c:'plan'},
+ {id:'b33',d:'2027-01-12',h:'',t:'Llegan Sophia y Linda',n:'',c:'plan'},
+ {id:'b32',d:'2026-12-22',h:'17:30',t:'Reunión con Jezki',n:'Almagro',c:'plan'},
+ {id:'b29',d:'2026-12-15',h:'',t:'Cena con Itay y amigos',n:'',c:'plan'},
+ {id:'b30',d:'2026-12-16',h:'',t:'Cena con Itay y amigos',n:'',c:'plan'},
+ {id:'b31',d:'2027-01-19',h:'',t:'Cena con los olim',n:'',c:'alia'},
+ {id:'b26',d:'2026-12-18',h:'',t:'Cena con Sofi Cuzzi',n:'',c:'plan'},
+ {id:'b27',d:'2026-12-24',h:'',t:'Cena con la familia Suton',n:'A la noche',c:'pers'},
+ {id:'b28',d:'2026-12-31',h:'',t:'Cena con tía Caro',n:'',c:'pers'},
+ {id:'b23',d:'2026-12-17',h:'19:30',t:'Reunión con Zare',n:'Hortaleza',c:'plan'},
+ {id:'b24',d:'2026-12-21',h:'17:00',t:'Clase de manejo (2 horas)',n:'17 a 19 h',c:'estu'},
+ {id:'b25',d:'2026-12-30',h:'21:00',t:'Cierre de año ORG',n:'En lo de Maika',c:'plan'},
+ {id:'b20',d:'2026-12-21',h:'',t:'Nutricionista',n:'',c:'pers'},
+ {id:'b21',d:'2026-12-28',h:'12:00',t:'Rindo el curso de manejo',n:'',c:'estu'},
+ {id:'b22',d:'2027-01-04',h:'',t:'Nutricionista',n:'',c:'pers'},
+ {id:'b17',d:'2026-12-17',h:'',t:'Psicóloga',n:'',c:'pers'},
+ {id:'b18',d:'2027-01-07',h:'',t:'Psicóloga',n:'',c:'pers'},
+ {id:'b19',d:'2027-01-14',h:'',t:'Psicóloga',n:'',c:'pers'},
+ {id:'b16',d:'2026-12-18',h:'',t:'Merienda con Tali y Mai',n:'',c:'plan'},
+ {id:'b3',d:'2026-12-18',h:'18:00',t:'Talmud Torá · última clase',n:'18 a 21 h',c:'estu'},
+ {id:'b4',d:'2026-12-19',h:'22:30',t:'Mi fiesta de recibida + despedida',n:'Byra Bar, Av. Scalabrini Ortiz 757 · venir cenados',c:'desp'},
+ {id:'b5',d:'2027-01-02',h:'',t:'Mi cumpleaños 🎂',n:'',c:'pers'},
+ {id:'b6',d:'2027-01-08',h:'',t:'Último día de trabajo',n:'',c:'trab'},
+ {id:'b7',d:'2027-01-20',h:'15:00',t:'Aliá ✈ Israel',n:'',c:'alia'}
+];
+const KEY='agendaAlia.mine';
+let mine=[];try{mine=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}};
+const all=()=>[...BASE,...mine.map(e=>({...e,own:1}))].sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'],MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const START=new Date(2026,11,11),END=new Date(2027,0,20,15,0,0),ALIA=new Date(2027,0,20);
+let filter='all',sel=null;
+
+// cuenta regresiva
+const $=id=>document.getElementById(id);
+function tick(){
+  const now=new Date(),ms=Math.max(0,END-now);
+  $('cdD').textContent=Math.floor(ms/864e5);
+  $('cdH').textContent=Math.floor(ms/36e5)%24;
+  $('cdM').textContent=String(Math.floor(ms/6e4)%60).padStart(2,'0');
+  $('cdS').textContent=String(Math.floor(ms/1e3)%60).padStart(2,'0');
+  const p=Math.min(100,Math.max(0,(now-START)/(END-START)*100));
+  $('pb').style.width=p+'%';$('pl').style.left=p+'%';$('pct').textContent=Math.round(p)+'% del camino';
+}
+tick();setInterval(tick,1000);
+
+function cal(){
+  const evs=all(),today=ymd(new Date());
+  $('months').innerHTML=[[2026,11,'Diciembre 2026'],[2027,0,'Enero 2027']].map(([y,m,name])=>{
+    const first=new Date(y,m,1),len=new Date(y,m+1,0).getDate();
+    let cells=['D','L','M','M','J','V','S'].map(h=>`<div class="h">${h}</div>`).join('')+'<div></div>'.repeat(first.getDay());
+    for(let i=1;i<=len;i++){
+      const dt=new Date(y,m,i),k=ymd(dt),inR=dt>=START&&dt<=END,es=evs.filter(e=>e.d===k);
+      const we=dt.getDay()===0||dt.getDay()===6||['2026-12-24','2026-12-25','2026-12-31','2027-01-01'].includes(k);
+      const cls=['day',!inR&&'off',inR&&we&&'we',inR&&k<today&&'past',k===today&&'today',k==='2027-01-20'&&'alia',sel===k&&'sel'].filter(Boolean).join(' ');
+      cells+=inR?`<button class="${cls}" data-d="${k}" aria-label="${i} ${MON[m]}${es.length?', '+es.length+' evento(s)':''}">${i}${k>='2027-01-11'&&k<='2027-01-19'?(n=>`<span class="left"><span class="l">${n} ${n===1?'día':'días'}</span><span class="s">${n}d</span></span>`)(Math.round((ALIA-dt)/864e5)):''}<span class="dots">${es.slice(0,3).map(e=>`<i style="background:${CATS[e.c].c}"></i>`).join('')}</span></button>`:`<div class="${cls}">${i}</div>`;
+    }
+    return `<div class="month"><h3>${name}</h3><div class="grid">${cells}</div></div>`;
+  }).join('');
+  $('legend').innerHTML=Object.values(CATS).map(c=>`<span style="--c:${c.c}">${c.n}</span>`).join('')+'<span style="--c:#ffd6e6">Fin de semana y fiestas (no trabajo)</span>';
+}
+
+function list(){
+  const today=ymd(new Date());
+  let evs=all().filter(e=>e.d>=today&&(filter==='all'||e.c===filter)&&(!sel||e.d===sel));
+  if(!evs.length){$('events').innerHTML=`<p class="empty">${sel?'Nada anotado ese día todavía.':'Nada en esta categoría todavía.'}</p>`;return}
+  const groups={};
+  evs.forEach(e=>{const d=pd(e.d),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));(groups[ymd(mon)]??=[]).push(e)});
+  $('events').innerHTML=Object.entries(groups).map(([w,es])=>{
+    const a=pd(w),b=new Date(a);b.setDate(a.getDate()+6);
+    return `<div class="week"><h3>Semana del ${a.getDate()} ${MON[a.getMonth()]} al ${b.getDate()} ${MON[b.getMonth()]}</h3>${es.map(e=>{const d=pd(e.d);return `<div class="ev${e.d<today?' past':''}" style="--c:${CATS[e.c].c}"><div class="d">${DOW[d.getDay()]} ${d.getDate()}<small>${esc(e.h?e.h+' h':MON[d.getMonth()])}</small></div><div><div class="t">${esc(e.t)}</div>${e.n?`<div class="m">${esc(e.n)}</div>`:''}</div>${e.own?`<button class="x" data-x="${esc(e.id)}" aria-label="Borrar">×</button>`:'<span></span>'}</div>`}).join('')}</div>`;
+  }).join('');
+}
+
+const DOWL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],MONL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let popD=null;
+function openPop(k){
+  popD=k;const d=pd(k),es=all().filter(e=>e.d===k),diff=Math.round((d-pd(ymd(new Date())))/864e5);
+  $('popT').textContent=`${DOWL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]}`;
+  $('popS').textContent=diff===0?'Hoy':diff===1?'Mañana':diff<0?'Ya pasó':`En ${diff} días`;
+  $('popL').innerHTML=es.length?es.map(e=>`<div class="ev" style="--c:${CATS[e.c].c}"><div class="d">${esc(e.h||'—')}<small>${esc(CATS[e.c].n.split(' ')[0])}</small></div><div><div class="t">${esc(e.t)}</div>${e.n?`<div class="m">${esc(e.n)}</div>`:''}</div>${e.own?`<button class="x" data-x="${esc(e.id)}" aria-label="Borrar">×</button>`:'<span></span>'}</div>`).join(''):'<p class="empty">Nada anotado este día.</p>';
+  $('pop').hidden=false;$('popX').focus();
+}
+function closePop(){popD=null;$('pop').hidden=true}
+$('popX').addEventListener('click',closePop);
+$('pop').addEventListener('click',ev=>{if(ev.target.id==='pop')closePop()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&popD)closePop()});
+$('popA').addEventListener('click',()=>{$('fD').value=popD;closePop();$('fT').focus()});
+
+function filters(){
+  $('filters').innerHTML=[['all','Todo'],...Object.entries(CATS).map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${n}</button>`).join('')+(sel?`<button class="chip on" data-clear="1">${pd(sel).getDate()} ${MON[pd(sel).getMonth()]} ×</button>`:'');
+}
+function render(){cal();filters();list()}
+
+$('fC').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('fD').value=ymd(new Date())<'2026-12-11'?'2026-12-11':ymd(new Date())>'2027-01-20'?'2027-01-20':ymd(new Date());
+$('f').addEventListener('submit',ev=>{ev.preventDefault();
+  mine.push({id:'u'+Date.now(),t:$('fT').value.trim(),d:$('fD').value,h:$('fH').value,n:$('fN').value.trim(),c:$('fC').value});
+  save();$('fT').value=$('fN').value=$('fH').value='';render();});
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.d){openPop(t.dataset.d)}
+  else if(t.dataset.f){filter=t.dataset.f;render()}
+  else if(t.dataset.clear){sel=null;render()}
+  else if(t.dataset.x){mine=mine.filter(e=>e.id!==t.dataset.x);save();render();if(popD)openPop(popD)}
+});
+render();
+}
+</script>
+</body>
+</html>
