@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Agenda pre-aliá</title>
 <meta name="claude:search" content="Agenda personal con cuenta regresiva hasta el 20 de enero, día de la aliá. Muestra días, horas y minutos que faltan, una barra de progreso, el próximo evento, un calendario de diciembre y enero y la lista de eventos por semana. Se pueden agregar eventos propios desde la página. Estilo azul y blanco, tipo countdown de viaje.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1230);--ink:light-dark(#0b1533,#eef2ff);--mut:light-dark(#5a6488,#9aa6cf);--blue:#0038b8;--band:light-dark(#0038b8,#0b2a8a);--soft:light-dark(#eef3ff,#121c45);--line:light-dark(#d9e1f7,#243063);--sun:#ffb020}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0a1230);--ink:light-dark(#0b1533,#eef2ff);--mut:light-dark(#5a6488,#9aa6cf);--blue:#0038b8;--band:light-dark(#0038b8,#0b2a8a);--soft:light-dark(#eef3ff,#121c45);--line:light-dark(#d9e1f7,#243063);--sun:#ffb020}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -173,6 +174,8 @@ const BASE=[
  {id:'b14',d:'2026-12-15',h:'17:00',t:'Clase de manejo',n:'',c:'estu'},
  {id:'b15',d:'2026-12-16',h:'18:00',t:'Clase de manejo',n:'',c:'estu'},
  {id:'b2',d:'2026-12-16',h:'18:00',t:'Talmud Torá',n:'18 a 20 h',c:'estu'},
+ {id:'b39',d:'2026-12-23',h:'',t:'Cena con Mica y Sol',n:'',c:'plan'},
+ {id:'b40',d:'2026-12-24',h:'',t:'Merienda con Tali y Maia',n:'',c:'plan'},
  {id:'b37',d:'2026-12-27',h:'',t:'Merienda con Chino',n:'',c:'plan'},
  {id:'b35',d:'2026-12-21',h:'21:00',t:'Cena con Shiru',n:'',c:'plan'},
  {id:'b34',d:'2026-12-23',h:'19:00',t:'Merienda con Iara y Joab',n:'',c:'plan'},
@@ -193,7 +196,7 @@ const BASE=[
  {id:'b17',d:'2026-12-17',h:'',t:'Psicóloga',n:'',c:'pers'},
  {id:'b18',d:'2027-01-07',h:'',t:'Psicóloga',n:'',c:'pers'},
  {id:'b19',d:'2027-01-14',h:'',t:'Psicóloga',n:'',c:'pers'},
- {id:'b16',d:'2026-12-18',h:'',t:'Merienda con Tali y Mai',n:'',c:'plan'},
+ {id:'b16',d:'2026-12-18',h:'',t:'Merienda con tzevet TT',n:'',c:'plan'},
  {id:'b3',d:'2026-12-18',h:'18:00',t:'Talmud Torá · última clase',n:'18 a 21 h',c:'estu'},
  {id:'b4',d:'2026-12-19',h:'22:30',t:'Mi fiesta de recibida + despedida',n:'Byra Bar, Av. Scalabrini Ortiz 757 · venir cenados',c:'desp'},
  {id:'b5',d:'2027-01-02',h:'',t:'Mi cumpleaños 🎂',n:'',c:'pers'},
